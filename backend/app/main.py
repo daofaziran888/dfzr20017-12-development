@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import ROUTERS
+from app.routers import ROUTER_LIST
 from app.store import store
 
 app = FastAPI(title="非遗文化传承保护平台", version="1.0.0")
@@ -34,7 +34,7 @@ def overview() -> dict[str, object]:
     return store.overview()
 
 
-# 资源路由含 /api/{module}，必须放在 health / overview 之后注册，
-# 否则固定路径会被动态路径抢先匹配。
-for module in ROUTERS:
-    app.include_router(module.router)
+# 资源路由含 /api/{module}，必须放在 health / overview 之后注册；
+# 展期核验的别名路由与通用资源路由的顺序由 app.routers.ROUTER_LIST 保证。
+for router in ROUTER_LIST:
+    app.include_router(router)

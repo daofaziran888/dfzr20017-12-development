@@ -18,6 +18,19 @@ class RightsService(BaseModuleService):
     ACTION_RULES = {"登记产权": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
     NEGATIVE_ACTIONS = ["撤回记录"]
 
+    def query_extendable(self, **kwargs: Any) -> dict[str, Any]:
+        """按约定日期、权利类型、权利人查询可展期的已核准产权登记。
+
+        领域实现位于 app.services.extension，核验单流程也在那里。
+        """
+        from app.services.extension import extension_service
+        return extension_service.search_extendable(**kwargs)
+
+    def create_extension_sheet(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
+        """由勾选的确切登记号生成展期授权核验单（快照固化）。"""
+        from app.services.extension import extension_service
+        return extension_service.create_sheet({"values": values})
+
     def _create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
         right_holder = values.get("权利人", "")
         if right_holder:

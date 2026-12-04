@@ -15,6 +15,11 @@
       </div>
     </header>
 
+    <!-- 知识产权页：展期授权核验入口（按日期/类型/权利人筛选并固化核验单）。 -->
+    <ExtensionVerifyPanel v-if="moduleKey === 'rights'" />
+    <!-- 合作交流页：用展期授权核验单签订协议、筹备与领取经营用款。 -->
+    <ExtensionSignPanel v-if="moduleKey === 'cooperation'" />
+
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -104,6 +109,8 @@ import {
   runAction as applyAction,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import ExtensionVerifyPanel from '@/components/ExtensionVerifyPanel.vue'
+import ExtensionSignPanel from '@/components/ExtensionSignPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)

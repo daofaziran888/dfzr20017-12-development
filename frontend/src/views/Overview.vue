@@ -20,7 +20,7 @@
       </thead>
       <tbody>
         <tr v-for="row in moduleRows" :key="row.name">
-          <td>{{ row.name }}</td>
+          <td>{{ moduleLabels[row.name] ?? row.name }}</td>
           <td>{{ row.created }}</td>
           <td>{{ row.pending }}</td>
           <td>{{ row.abnormal }}</td>
@@ -42,6 +42,11 @@ type Overview = {
 
 const cards = ref<Overview['cards']>([])
 const moduleRows = ref<Overview['modules']>([])
+
+// 专项单据集合不在 18 个通用模块配置中，概览表里补一个中文名。
+const moduleLabels: Record<string, string> = {
+  extension_sheet: '展期授权核验单',
+}
 
 const state = ref<'loading' | 'ready' | 'error'>('loading')
 async function reload() {

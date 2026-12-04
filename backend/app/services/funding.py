@@ -5,6 +5,7 @@ from typing import Any
 
 from app.services.base import BaseModuleService
 from app.business import get_endangerment_level, ENDANGER_FUNDING_MULTIPLIER, BASE_FUNDING, get_heritage_item_names
+from app.store import store
 
 
 class FundingService(BaseModuleService):
@@ -17,6 +18,17 @@ class FundingService(BaseModuleService):
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
     ACTION_RULES = {"核拨经费": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
     NEGATIVE_ACTIONS = ["撤回记录"]
+
+    def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+        # 展期经营用款闸门：未凭已签订的展期授权核验单签订协议，不得核拨/领取。
+        if action == "核拨经费":
+            entry = store.find(self.MODULE, entry_id)
+            if entry is not None:
+                from app.services.extension import extension_funding_gate_for_entry
+                blocked = extension_funding_gate_for_entry(entry)
+                if blocked:
+                    return None, blocked
+        return super()._run_action(entry_id, action)
 
     def _create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
         project = values.get("拨款项目", "")
